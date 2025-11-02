@@ -1,0 +1,107 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Music Recommender</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+      max-width: 800px;
+      margin: auto;
+    }
+
+    input {
+      padding: 8px;
+      width: 60%;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      padding: 8px 12px;
+      border: none;
+      background: #4CAF50;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #45a049;
+    }
+
+    ul {
+      line-height: 1.6;
+    }
+
+    .rec-item {
+      padding: 8px;
+      margin: 5px 0;
+      background: #f7f7f7;
+      border-left: 5px solid #4CAF50;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Music Recommender</h1>
+
+  <p>Type a song name (must match dataset exactly) and click Recommend.</p>
+
+  <input id="song" placeholder="Enter song name…" />
+  <button onclick="getRecs()">Recommend</button>
+
+  <div id="result"></div>
+
+  <script>
+    async function getRecs() {
+      const song = document.getElementById("song").value.trim();
+      const resultDiv = document.getElementById("result");
+
+      resultDiv.innerHTML = ""; // Clear old results
+
+      if (!song) {
+        resultDiv.innerHTML = "<p>Please enter a song name.</p>";
+        return;
+      }
+
+      try {
+        const res = await fetch("/recommend", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ song })
+        });
+
+        const data = await res.json();
+
+        if (data.error) {
+          resultDiv.innerHTML = "<p><b>Error:</b> " + data.error + "</p>";
+          return;
+        }
+
+        let html = "<h3>Recommendations</h3><ul>";
+
+        data.forEach(r => {
+          html += `
+            <li class="rec-item">
+              <strong>${r.name}</strong><br>
+              ${r.artists} (${r.year})
+            </li>
+          `;
+        });
+
+        html += "</ul>";
+        resultDiv.innerHTML = html;
+
+      } catch (err) {
+        resultDiv.innerHTML = "<p>Error connecting to backend.</p>";
+      }
+    }
+  </script>
+
+</body>
+</html>
